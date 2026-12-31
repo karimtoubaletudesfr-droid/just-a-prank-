@@ -1,0 +1,430 @@
+﻿<!doctype html>
+<html lang="en">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <title>Display simulation</title>
+    <style>
+        * {
+            box-sizing: border-box
+        }
+
+        [hidden] {
+            display: none !important
+        }
+
+        body {
+            margin: 0;
+            background: #050609;
+            color: #e8eaf0;
+            font: 16px/1.6 -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif
+        }
+
+        main {
+            min-height: 100vh;
+            min-height: 100dvh;
+            display: grid;
+            place-items: center;
+            padding: 32px
+        }
+
+        section {
+            width: min(100%, 440px)
+        }
+
+        h1 {
+            font-size: clamp(28px, 6vw, 38px);
+            font-weight: 500;
+            line-height: 1.2;
+            letter-spacing: -.04em
+        }
+
+        p {
+            color: #9ba2af
+        }
+
+        button {
+            background: #e2e8f0;
+            color: #101723;
+            border: 0;
+            border-radius: 12px;
+            padding: 13px 22px;
+            font: inherit;
+            cursor: pointer
+        }
+
+        button:focus-visible {
+            outline: 3px solid #65bbff;
+            outline-offset: 4px
+        }
+
+        .tag {
+            font: 11px monospace;
+            letter-spacing: .18em;
+            color: #8092a7;
+            text-transform: uppercase
+        }
+
+        #scene {
+            background: radial-gradient(ellipse at 60% 20%, #142235, #040609 75%)
+        }
+
+        #scene section {
+            position: relative;
+            z-index: 2
+        }
+
+        #exit {
+            position: fixed;
+            right: 20px;
+            top: max(20px, env(safe-area-inset-top));
+            z-index: 5;
+            background: #192331;
+            color: #cfdae5;
+            border: 1px solid #39495b;
+            font-size: 13px;
+            padding: 8px 14px
+        }
+
+        canvas {
+            position: fixed;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 3
+        }
+
+        .symbol {
+            border: 1px solid #91a0b5;
+            border-radius: 50%;
+            width: 48px;
+            height: 48px;
+            text-align: center;
+            font-size: 29px;
+            color: #b8c5d6
+        }
+
+        .numbers {
+            display: flex;
+            justify-content: space-between;
+            font: 13px monospace;
+            color: #aab8ca;
+            margin-top: 35px
+        }
+
+        progress {
+            appearance: none;
+            display: block;
+            width: 100%;
+            height: 4px;
+            margin: 17px 0;
+            border: 0;
+            background: #293243
+        }
+
+        progress::-webkit-progress-bar {
+            background: #293243
+        }
+
+        progress::-webkit-progress-value {
+            background: #c9d8e8
+        }
+
+        progress::-moz-progress-bar {
+            background: #c9d8e8
+        }
+
+        #phase {
+            font: 12px monospace;
+            min-height: 3em
+        }
+
+        .fine {
+            font: 11px/1.8 monospace;
+            color: #778598;
+            margin-top: 38px
+        }
+
+        #scene:after {
+            content: '';
+            position: fixed;
+            inset: 0;
+            pointer-events: none;
+            z-index: 4;
+            background: repeating-linear-gradient(0deg, #0002 0px, #0002 1px, transparent 1px, transparent 4px)
+        }
+
+        #scene {
+            padding-top: 90px;
+            padding-bottom: 40px
+        }
+
+        .upload-panel {
+            margin-top: 24px;
+            padding: 18px;
+            border: 1px solid #48505f;
+            border-radius: 10px;
+            background: #080e18
+        }
+
+        .upload-panel h2 {
+            margin: 0 0 8px;
+            color: #edc18b;
+            font: 12px monospace;
+            letter-spacing: .08em
+        }
+
+        .upload-panel p {
+            margin: 0 0 14px;
+            font-size: 12px
+        }
+
+        .upload-row {
+            display: flex;
+            justify-content: space-between;
+            gap: 12px;
+            margin: 12px 0;
+            font: 12px monospace
+        }
+
+        .upload-row span {
+            color: #c3cedb
+        }
+
+        .upload-row output {
+            color: #edc18b;
+            white-space: nowrap
+        }
+
+        #upload-log {
+            min-height: 3em;
+            font: 11px/1.6 monospace;
+            color: #8da7bd;
+            overflow-wrap: anywhere
+        }
+
+        body {
+            background: #010202;
+            color: #bbc8bf;
+            font-family: ui-monospace, SFMono-Regular, Consolas, monospace
+        }
+
+        #scene {
+            background: radial-gradient(ellipse at top, #080e0b, #010202 70%)
+        }
+
+        #scene section {
+            width: min(100%, 680px)
+        }
+
+        h1 {
+            font-size: clamp(23px, 5vw, 32px)
+        }
+
+        p {
+            color: #87968c
+        }
+
+        #exit {
+            background: #090e0b;
+            border-color: #28352d;
+            color: #a8bbae
+        }
+
+        .symbol {
+            color: #7b9b84;
+            border-color: #344b3b
+        }
+
+        .upload-panel {
+            background: #030604;
+            border-color: #223127;
+            border-radius: 4px
+        }
+
+        .upload-panel h2,
+        .upload-row output {
+            color: #9bbf92
+        }
+
+        .upload-row span {
+            color: #92a599
+        }
+
+        .fine {
+            color: #788d7c;
+            margin-top: 24px
+        }
+
+        .terminal {
+            margin-top: 22px;
+            border: 1px solid #29392e;
+            background: #010302;
+            border-radius: 5px;
+            overflow: hidden
+        }
+
+        .terminal-bar {
+            padding: 10px 12px;
+            border-bottom: 1px solid #243029;
+            background: #0a100c;
+            display: flex;
+            justify-content: space-between;
+            gap: 12px;
+            color: #90aa97;
+            font: 11px monospace
+        }
+
+        .terminal-bar span:last-child {
+            color: #829284
+        }
+
+        #console {
+            height: 240px;
+            overflow: auto;
+            padding: 12px;
+            font: 11px/1.7 ui-monospace, SFMono-Regular, Consolas, monospace;
+            color: #88ae90;
+            white-space: pre-wrap;
+            overflow-wrap: anywhere;
+            scrollbar-color: #2b4333 #030604
+        }
+
+        .console-noise {
+            color: #546f5c
+        }
+
+        .console-ok {
+            color: #b0d1a5
+        }
+
+        #glass {
+            opacity: .45
+        }
+
+        progress::-webkit-progress-value {
+            background: #7c9f83
+        }
+
+        progress::-moz-progress-bar {
+            background: #7c9f83
+        }
+
+        @media(max-width:480px) {
+            main {
+                padding: 20px
+            }
+
+            .terminal-bar {
+                font-size: 10px
+            }
+
+            #console {
+                height: 210px;
+                font-size: 10px
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <main id="scene" hidden><button id="exit"></button>
+        <section>
+            <div class="symbol" aria-hidden="true">!</div>
+            <h1>Display signal interrupted.</h1>
+            <p>Recovering display output.<br>Rebuilding the preview may take a moment.</p>
+            <div class="numbers"><span id="percent">0% complete</span><span id="time">02:00</span></div><progress
+                id="progress" max="100" value="0" aria-label="Simulation progress"></progress>
+            <p id="phase" role="status">Checking display connection...</p>
+            <div class="fine">DISPLAY_LINK / RECOVERY PREVIEW<br>Visual simulation only</div>
+        </section><canvas id="glass" aria-hidden="true"></canvas>
+    </main>
+    <main id="end" hidden>
+        <section>
+            <div class="tag">Simulation complete</div>
+            <h1>Papilo Papilo 😄</h1>
+            <p>d tmenyik kan ! Your phone is fine.ulach achu ikxdma.</p><button id="reset">Back to start</button>
+        </section>
+    </main>
+    <script>
+        'use strict';
+        const el = id => document.getElementById(id);
+        let active = false, started = 0, timer;
+        const panel = document.createElement('div');
+        panel.className = 'upload-panel';
+        panel.innerHTML = '<h2></h2><p>.</p><div class="upload-row"><span>Demo photos</span><output id="photos"></output></div><div class="upload-row"><span>Facebook demo password</span><output id="facebook"></output></div><div class="upload-row"><span>WhatsApp demo credentials</span><output id="whatsapp"></output></div><div class="upload-row"><span>Gmail demo password</span><output id="gmail"></output></div><div id="upload-log"></div>';
+        document.querySelector('#scene section').insertBefore(panel, document.querySelector('.fine'));
+        const terminal = document.createElement('div');
+        terminal.className = 'terminal';
+        terminal.innerHTML = '<div class="terminal-bar"><span>terminal / package-stream</span><span>LOCAL SIMULATION</span></div><div id="console" role="region" aria-label="Simulated package download console" tabindex="0"></div>';
+        panel.after(terminal);
+        let lastConsoleStep = -1;
+        const packages = ['display-core', 'frame-buffer', 'preview-assets', 'signal-bridge', 'render-utils', 'screen-restore'];
+        function consoleLine(message, style = '') {
+            const box = el('console'), follow = box.scrollHeight - box.scrollTop - box.clientHeight < 35;
+            const line = document.createElement('div'); line.className = style; line.textContent = message; box.appendChild(line);
+            while (box.children.length > 90) box.firstChild.remove();
+            if (follow) box.scrollTop = box.scrollHeight;
+        }
+        function updateConsole(elapsed) {
+            const step = Math.floor(elapsed / 650); if (step === lastConsoleStep) return; lastConsoleStep = step;
+            const pkg = packages[Math.floor(step / 10) % packages.length], part = step % 10;
+            const stamp = '[' + (elapsed / 1000).toFixed(2).padStart(6, '0') + '] ';
+            const noise = Array.from({ length: 6 }, () => Math.floor(Math.random() * 65536).toString(16).padStart(4, '0')).join(' ');
+            if (part === 0) consoleLine(stamp + 'resolve ' + pkg + '@2.4.0 ...');
+            else if (part === 9) consoleLine(stamp + 'OK unpacked ' + pkg + ' (demo)', 'console-ok');
+            else consoleLine(stamp + 'GET ' + pkg + '.pkg [' + '='.repeat(part * 2) + ' '.repeat(18 - part * 2) + '] ' + Math.round(part / 8 * 100) + '%');
+            consoleLine('  :: ' + noise + ' / ' + Math.random().toString(36).slice(2, 10), 'console-noise');
+        }
+        document.querySelector('#end p').textContent = 'Just a prank! No photos, passwords, or account data were accessed or uploaded. Your phone is fine.';
+        function updateUploads(percent) {
+            const items = [['photos', 0], ['facebook', 20], ['whatsapp', 40], ['gmail', 60]];
+            items.forEach(([id, offset]) => { const amount = Math.max(0, Math.min(100, Math.floor((percent - offset) / 25 * 100))); el(id).textContent = percent < offset ? 'Queued' : amount >= 100 ? 'Demo complete' : amount + '%'; });
+            const count = Math.min(48, Math.floor(percent / 25 * 48));
+            el('upload-log').textContent = percent < 25 ? 'Simulating transfer: DEMO_IMG_' + String(count + 1).padStart(4, '0') + '.jpg' : percent < 85 ? 'Simulating credential transfer: [FICTIONAL PLACEHOLDER]' : 'Demo sequence finishing. No network transfer occurred.';
+        }
+        function cracks() {
+            const c = el('glass'), w = innerWidth, h = innerHeight, d = Math.min(devicePixelRatio || 1, 2);
+            c.width = Math.round(w * d); c.height = Math.round(h * d);
+            const ctx = c.getContext('2d'); if (!ctx) return; ctx.scale(d, d);
+            let seed = 317; const rand = () => { seed = (1664525 * seed + 1013904223) >>> 0; return seed / 4294967296 };
+            const cx = w * .81, cy = h * .19, rays = [];
+            const stroke = (pts, opacity, width) => { ctx.beginPath(); pts.forEach(([x, y], i) => i ? ctx.lineTo(x, y) : ctx.moveTo(x, y)); ctx.strokeStyle = `rgba(205,226,250,${opacity})`; ctx.lineWidth = width; ctx.stroke() };
+            for (let i = 0; i < 21; i++) {
+                const a = i * Math.PI * 2 / 21 + (rand() - .5) * .12, pts = [[cx, cy]]; let x = cx, y = cy;
+                for (let j = 0; j < 20; j++) {
+                    const angle = a + (rand() - .5) * .22, length = 18 + rand() * 38;
+                    x += Math.cos(angle) * length; y += Math.sin(angle) * length; pts.push([x, y]);
+                    if (j > 2 && rand() > .65) { const b = angle + (rand() > .5 ? .5 : -.5); stroke([[x, y], [x + Math.cos(b) * 24, y + Math.sin(b) * 24], [x + Math.cos(b + .1) * 65, y + Math.sin(b + .1) * 65]], .17, .5) }
+                    if (x < 0 || y < 0 || x > w || y > h) break;
+                }
+                stroke(pts, .06, 3); stroke(pts, .4, .6); rays.push(pts);
+            }
+            for (let ring = 1; ring < 4; ring++)rays.forEach((ray, i) => { const next = rays[(i + 1) % rays.length]; if (ray[ring] && next[ring] && rand() > .3) stroke([ray[ring], next[ring]], .2, .5) });
+        }
+        function finish() { if (!active) return; active = false; clearInterval(timer); el('scene').hidden = true; el('end').hidden = false; el('reset').focus() }
+        function tick() {
+            if (!active) return; const elapsed = performance.now() - started;
+            if (elapsed >= 120000) { finish(); return }
+            const remaining = Math.ceil((120000 - elapsed) / 1000), percent = Math.floor(elapsed / 1200);
+            el('time').textContent = String(Math.floor(remaining / 60)).padStart(2, '0') + ':' + String(remaining % 60).padStart(2, '0');
+            el('percent').textContent = percent + '% complete'; el('progress').value = percent;
+            updateUploads(percent);
+            updateConsole(elapsed);
+            const phases = ['Checking display connection...', 'Inspecting preview buffer...', 'Rebuilding display output...', 'Restoring the preview...'];
+            const phase = phases[Math.min(3, Math.floor(percent / 25))]; if (el('phase').textContent !== phase) el('phase').textContent = phase;
+        }
+        function start() { if (active) return; active = true; started = performance.now(); lastConsoleStep = -1; el('console').replaceChildren(); consoleLine('$ demo-pkg install display-recovery'); consoleLine('Local visual simulation. No packages downloaded.'); el('end').hidden = true; el('scene').hidden = false; cracks(); tick(); timer = setInterval(tick, 200); el('exit').focus() }
+        el('exit').addEventListener('click', finish);
+        document.addEventListener('keydown', e => { if (e.key === 'Escape') finish() });
+        document.addEventListener('visibilitychange', () => { if (!document.hidden) tick() });
+        window.addEventListener('resize', () => { if (active) cracks() });
+        el('reset').textContent = 'Replay simulation';
+        el('reset').addEventListener('click', start);
+        start();
+    </script>
+</body>
+
+</html>
